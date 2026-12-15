@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Cramllion · the study dive</title>
+<meta name="claude:search" content="Cramllion is a study game inspired by Krillion. Upload notes, PDFs, Word files or images, then dive through questions built from your own material while a pixel fish sinks deeper with every rare, correct answer. Modes: practice, exam, challenge (puffer fuse) and study.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050a14">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--deep:#050a14;--ink:#e8f1ff;--mut:#7f93b5;--line:#ffffff1f;--glass:#ffffff0d;--cy:#5eead4;--bl:#38bdf8;--co:#ff7a59;--ye:#fde047;--g:#4ade80;--r:#fb7185;--px:'Press Start 2P','Courier New',monospace;--sea:#0b3a5c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:Inter,system-ui,sans-serif;background:linear-gradient(180deg,var(--sea),var(--deep) 85%) fixed,var(--deep);transition:background .8s}
+button{font:inherit;color:inherit;cursor:pointer}
+header{display:flex;align-items:center;justify-content:space-between;max-width:960px;margin:auto;padding:14px 18px}
+.ib{background:var(--glass);border:1px solid var(--line);width:42px;height:42px;border-radius:12px;font-size:20px}
+.logo{text-align:center;line-height:1}.logo b{font-family:var(--px);font-size:18px;letter-spacing:2px;color:var(--cy);text-transform:lowercase}.logo small{display:block;margin-top:6px;font-size:10px;color:var(--mut);letter-spacing:1px}
+main{max-width:960px;margin:auto;padding:0 18px 50px}
+.hero{text-align:center;padding:10px 0 24px}.hero h1{font-family:var(--px);font-size:clamp(20px,5vw,34px);line-height:1.5;margin:14px 0 10px}.hero h1 span{color:var(--co)}.hero p{color:var(--mut);max-width:520px;margin:auto}
+.fishf{animation:fl 3s ease-in-out infinite}@keyframes fl{50%{transform:translateY(12px)}}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.card h3{font-family:var(--px);font-size:12px;color:var(--bl);margin:0 0 12px;font-weight:400;letter-spacing:1px}
+.drop{display:block;border:2px dashed #38bdf855;border-radius:14px;padding:24px;text-align:center;cursor:pointer;transition:.2s}.drop:hover,.drop.hv{background:#38bdf822;border-color:var(--bl)}
+.sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+textarea{width:100%;min-height:90px;margin-top:12px;border-radius:12px;border:1px solid var(--line);background:#0006;color:var(--ink);padding:10px;font:inherit}
+.files{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chip{display:inline-block;padding:4px 10px;border-radius:99px;background:#38bdf822;font-size:12px;font-weight:600}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.mode{border:1px solid var(--line);background:#0004;border-radius:14px;padding:12px;text-align:left;transition:.15s}.mode:hover{transform:translateY(-2px)}.mode.sel{border-color:var(--cy);background:#5eead41a;box-shadow:0 0 20px #5eead433}.mode b{font-size:15px}.mode p{margin:4px 0 0;color:var(--mut);font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}select{background:#0008;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px}
+.sub{color:var(--mut)}
+.dive{width:100%;margin-top:6px;padding:20px;font-family:var(--px);font-size:18px;color:#041018;background:linear-gradient(90deg,var(--cy),var(--bl));border:0;border-radius:16px;box-shadow:0 6px 0 #0a5a6e;transition:.1s;letter-spacing:2px}.dive:active{transform:translateY(5px);box-shadow:0 1px 0 #0a5a6e}.dive:hover{filter:brightness(1.1)}
+.btn{padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--glass);font-weight:600}.btn.p{background:var(--bl);color:#04121f;border-color:var(--bl)}
+#game{display:none}.dv{display:grid;grid-template-columns:1fr 64px;gap:16px;align-items:start}
+.hud{display:flex;gap:8px;margin-bottom:14px}.hud>div{flex:1;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:6px 8px;text-align:center}.hud small{display:block;color:var(--mut);font-size:10px;letter-spacing:1px}.hud b{font-family:var(--px);font-size:14px;line-height:1.8}
+.rail{position:sticky;top:12px;height:min(70vh,520px);border-left:2px dotted #38bdf855;margin-left:28px}
+.rail i{position:absolute;left:-30px;width:60px;text-align:center;transition:top .9s cubic-bezier(.3,1.4,.5,1)}.rail s{position:absolute;left:8px;font-size:9px;color:var(--mut);text-decoration:none}
+.qcard{text-align:center;max-width:680px;margin:0 auto;animation:fi .4s}@keyframes fi{from{opacity:0;transform:translateY(14px)}}
+.qcard.shake{animation:shk .45s}@keyframes shk{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+.qcard h2{font-size:clamp(20px,4vw,28px);margin:16px 0;line-height:1.3}
+.d-easy{background:#4ade8033}.d-medium{background:#fde04733}.d-hard{background:#fb718533}
+.tbar{height:10px;background:#ffffff18;border-radius:9px;overflow:hidden;margin:12px 0}.tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--cy),var(--ye),var(--r))}
+.tnum{font-family:var(--px);font-size:22px;color:var(--ye)}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--glass);font-weight:600;font-size:16px;transition:.12s}
+.opt:hover:not(:disabled){border-color:var(--cy);transform:translateX(4px)}.opt.ok{background:#4ade8044;border-color:var(--g)}.opt.bad{background:#fb718544;border-color:var(--r)}.opt.gone{opacity:.15}.opt kbd{background:#ffffff1f;border-radius:6px;padding:1px 7px;margin-right:8px;font-family:inherit}
+input.fib{width:100%;padding:16px;font-size:20px;text-align:center;border-radius:14px;border:2px solid var(--line);background:#0007;color:var(--ink)}input.fib:focus{outline:0;border-color:var(--cy)}
+.pw{display:flex;gap:8px;margin-top:12px;justify-content:center;flex-wrap:wrap}
+.fb{margin-top:14px;padding:14px;border-radius:14px;background:#0006;border:1px solid var(--line);text-align:left;animation:fi .3s}.fb h3{font-size:20px;margin:0 0 6px;font-family:Inter;color:var(--ink);letter-spacing:0}
+.tier{display:inline-block;padding:3px 10px;border-radius:99px;font-family:var(--px);font-size:10px;color:#04121f;margin-left:6px;vertical-align:middle}
+.bar{height:12px;border-radius:9px;background:#ffffff18;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px}
+.stat{display:grid;grid-template-columns:120px 1fr 44px;gap:8px;align-items:center;margin:8px 0}
+.big-score{font-family:var(--px);font-size:clamp(30px,8vw,56px);color:var(--cy);margin:8px 0}
+.wrong{border-left:4px solid var(--r);padding:8px 12px;margin:8px 0;background:#0005;border-radius:10px}
+.cf{position:fixed;width:14px;height:14px;border-radius:50%;border:2px solid var(--c);z-index:99;pointer-events:none;animation:cf 1.1s forwards}@keyframes cf{to{transform:translate(var(--x),var(--y));opacity:0}}
+.flame{display:inline-block;animation:fl2 .6s infinite alternate}@keyframes fl2{to{transform:scale(1.25)}}
+#drawer{position:fixed;inset:0 auto 0 0;width:min(300px,85vw);background:#07121f;border-right:1px solid var(--line);padding:20px;z-index:60;transform:translateX(-105%);transition:.25s;overflow:auto}#drawer.on{transform:none}
+#drawer button{display:block;width:100%;text-align:left;background:0;border:0;padding:12px 6px;font-size:16px;font-weight:600;border-bottom:1px solid var(--line)}#drawer button:hover{color:var(--cy)}#drawer h4{font-family:var(--px);font-size:10px;color:var(--mut);margin:16px 0 4px;font-weight:400}
+#scrim{position:fixed;inset:0;background:#0008;z-index:55;display:none}#scrim.on{display:block}
+#panel,#busy{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:14px;z-index:70}#panel.on,#busy.on{display:flex}
+#panel .in{background:#08141f;border:1px solid var(--line);border-radius:18px;padding:20px;width:min(480px,100%);max-height:88vh;overflow:auto}
+.spin{width:46px;height:46px;border:5px solid #fff3;border-top-color:var(--cy);border-radius:50%;animation:sp 1s linear infinite;margin:auto}@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#e8f1ff;color:#050a14;padding:10px 18px;border-radius:99px;z-index:99;display:none;font-weight:600}
+@media(max-width:600px){.dv{grid-template-columns:1fr 46px}.rail{margin-left:20px}.rail i{left:-22px;width:44px}.stat{grid-template-columns:90px 1fr 40px}}
+</style></head><body>
+<header><button class="ib" id="menuBtn" aria-label="Menu">☰</button><div class="logo"><b>cramllion</b><small>Inspired by Krillion</small></div><button class="ib" id="setBtn" aria-label="Settings">⚙</button></header>
+<div id="scrim"></div>
+<nav id="drawer"><h4>DIVE IN</h4><button data-m="practice">∞ Practice</button><button data-m="exam">📝 Exam</button><button data-m="challenge">🐡 Challenge (puffer fuse)</button><button data-m="study">📚 Study</button><h4>YOU</h4><button data-p="stats">⟲ My Cramllion</button><button data-p="friends">👥 Friends</button><button data-p="settings">Settings</button><button data-p="faq">FAQ</button></nav>
+<main>
+<section id="home">
+<div class="hero"><div class="fishf" id="herofish"></div><h1>one in a <span>cramllion.</span></h1><p>Drop in your notes. Every question comes from your material. Rare, hard answers sink you deeper.</p></div>
+<div class="card"><h3>1 · LOAD YOUR MATERIAL</h3>
+<label class="drop" id="drop" for="fi">📂 <b>Drop files here or tap to browse</b><br><span class="sub">PDF · Word (.docx) · images · .txt / .md</span></label>
+<input type="file" id="fi" class="sr" multiple accept=".pdf,.docx,.txt,.md,.csv,image/*">
+<div class="files" id="files"></div>
+<textarea id="paste" placeholder="…or paste notes / practice exam text here"></textarea></div>
+<div class="card"><h3>2 · PICK YOUR DIVE</h3><div class="modes" id="modes"></div>
+<div class="row" style="margin:12px 0"><label>Difficulty <select id="diff"><option value="mixed">Mixed</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label><span class="sub" id="bankinfo">No questions yet.</span></div>
+<div id="studyopts" style="display:none;margin-bottom:12px"></div>
+<button class="dive" id="start">DIVE IN ▶</button><p class="sub" id="aihint" style="text-align:center;font-size:13px;margin:12px 0 0"></p></div>
+</section>
+<section id="game"><div class="hud"><div><small>DEPTH</small><b id="hd">0m</b></div><div><small>SCORE</small><b id="hs">0</b></div><div><small>STREAK</small><b id="hk">0</b></div><div><small id="hcl">TIME</small><b id="ht">–</b></div><div style="flex:0;padding:0"><button class="btn" id="quit" style="height:100%">End</button></div></div>
+<div class="dv"><div id="stage"></div><div class="rail" id="rail"><i id="fish"></i><s style="top:10%">0m</s><s style="top:40%">100m</s><s style="top:70%">400m</s><s style="top:92%">1km</s></div></div></section>
+<section id="results" style="display:none"></section>
+</main>
+<div id="panel"><div class="in" id="pin"></div></div><div id="busy"><div style="text-align:center"><div class="spin"></div><p id="busymsg">Working…</p></div></div><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MODES={practice:['∞','Practice','Unlimited time, full explanations, power-ups.'],exam:['📝','Exam','Timed test. Answers revealed at the end.'],challenge:['🐡','Challenge','Puffer fuse: shrinking timer, 3 strikes and it pops.'],study:['📚','Study','Drill chosen topics and missed questions.']};
+const S={files:[],imgs:[],bank:[],sig:'',mode:'practice',missed:new Set(),topics:new Set(),onlyMissed:false,sound:true,st:{dives:0,best:0,q:0,ok:0}};let G=null;
+try{Object.assign(S.st,JSON.parse(localStorage.getItem('cram.st')||'{}'))}catch{}
+try{Object.assign(S,{key:localStorage.getItem('cram.key')||'',proxy:localStorage.getItem('cram.px')||'',model:localStorage.getItem('cram.model')||'claude-sonnet-5-5'})}catch{S.key=S.proxy='';S.model='claude-sonnet-5-5'}
+const save=()=>{try{localStorage.setItem('cram.st',JSON.stringify(S.st))}catch{}};
+function pix(map,c,px=6){const rs=[];map.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch!=='.')rs.push(`<rect x="${x*px}" y="${y*px}" width="${px}" height="${px}" fill="${ch==='o'?'#fff':c}"/>`)}));return`<svg width="${map[0].length*px}" height="${map.length*px}" shape-rendering="crispEdges">${rs.join('')}</svg>`}
+const FISH=['...XXXX....X','.XXXXXXXX.XX','XXoXXXXXXXXX','XXXXXXXXXXXX','.XXXXXXXX.XX','...XXXX....X'];
+$('#herofish').innerHTML=pix(FISH,'#5eead4',9);$('#fish').innerHTML=`<span style="display:inline-block;transform:rotate(-90deg)">${pix(FISH,'#5eead4',4)}</span>`;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3200)}
+function busy(m){$('#busy').classList.toggle('on',!!m);if(m)$('#busymsg').textContent=m}
+function panel(h){$('#pin').innerHTML=h+'<button class="btn" id="pc" style="margin-top:14px;width:100%">Close</button>';$('#panel').classList.add('on');$('#pc').onclick=()=>$('#panel').classList.remove('on')}
+const drawer=o=>{$('#drawer').classList.toggle('on',o);$('#scrim').classList.toggle('on',o)};
+$('#menuBtn').onclick=()=>drawer(1);$('#scrim').onclick=()=>drawer(0);
+function setMode(m){S.mode=m;document.querySelectorAll('.mode').forEach(x=>x.classList.toggle('sel',x.dataset.m===m));studyUI()}
+$('#drawer').onclick=e=>{const b=e.target.closest('button');if(!b)return;drawer(0);if(b.dataset.m){if(G&&$('#game').style.display==='block')return toast('Finish or end your current dive first');$('#results').style.display='none';$('#home').style.display='block';setMode(b.dataset.m);scrollTo(0,0)}if(b.dataset.p)openPanel(b.dataset.p)};
+$('#setBtn').onclick=()=>openPanel('settings');
+function openPanel(p){const s=S.st;
+ if(p==='stats')panel(`<h3 style="margin-top:0">⟲ My Cramllion</h3><p>Dives: <b>${s.dives}</b></p><p>Deepest dive: <b>${Math.round(s.best)}m</b></p><p>Questions answered: <b>${s.q}</b> · Accuracy: <b>${s.q?Math.round(s.ok/s.q*100):0}%</b></p><p>Missed questions waiting for review: <b>${S.missed.size}</b></p>`);
+ if(p==='friends')panel(`<h3 style="margin-top:0">👥 Friends</h3><p class="sub">Challenge a classmate: share your best depth and see who sinks deeper on the same material.</p><button class="btn p" id="shr">Copy my best dive</button>`),$('#shr').onclick=()=>{const t=`I dove ${Math.round(s.best)}m in Cramllion 🐟 Can you go deeper?`;navigator.clipboard?.writeText(t).then(()=>toast('Copied!'),()=>toast(t))};
+ if(p==='settings'){panel(`<h3 style="margin-top:0">Settings</h3><label><input type="checkbox" id="snd" ${S.sound?'checked':''}> Sound effects</label><h3 style="margin:18px 0 6px">AI question writing</h3><p class="sub" style="font-size:13px;margin:0 0 8px">Paste your own Anthropic API key so Claude writes the questions (including application questions and image reading). It stays in this browser and goes only to Anthropic, or to your proxy URL if you set one. Without it the built-in generator is used.</p><input class="fib" style="font-size:14px;text-align:left" id="ak" type="password" placeholder="sk-ant-…" value="${esc(S.key)}" autocomplete="off"><select id="am" style="margin:8px 0;width:100%"><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (best)</option><option value="claude-haiku-5-5">Claude Haiku 5.5 (cheapest)</option></select><input class="fib" style="font-size:14px;text-align:left" id="ap" placeholder="Optional proxy URL (instead of a key)" value="${esc(S.proxy)}"><button class="btn p" id="asv" style="margin:10px 0;width:100%">Save AI settings</button><button class="btn" id="rst">Reset my stats &amp; missed list</button>`);$('#am').value=S.model;$('#snd').onchange=e=>S.sound=e.target.checked;
+  $('#asv').onclick=()=>{S.key=$('#ak').value.trim();S.proxy=$('#ap').value.trim();S.model=$('#am').value;S.sig='';try{localStorage.setItem('cram.key',S.key);localStorage.setItem('cram.px',S.proxy);localStorage.setItem('cram.model',S.model)}catch{}updHint();toast(S.key||S.proxy?'AI enabled: your next dive uses Claude':'AI settings cleared')};
+  $('#rst').onclick=()=>{S.st={dives:0,best:0,q:0,ok:0};S.missed.clear();save();toast('Reset')}}
+ if(p==='faq')panel(`<h3 style="margin-top:0">FAQ</h3><p><b>How does it work?</b> Upload notes, then dive. Questions are written only from your material.</p><p><b>What is depth?</b> Points sink you deeper. Hard questions, typed answers, speed and streaks all count.</p><p><b>Rarity tiers?</b> plankton → shrimp → squid → anglerfish → one in a cramllion, based on how tough your correct answer was.</p><p><b>Is this Krillion?</b> No. Cramllion is an independent study game inspired by Krillion.</p>`)}
+$('#modes').innerHTML=Object.entries(MODES).map(([k,v])=>`<button class="mode ${k==='practice'?'sel':''}" data-m="${k}"><b>${v[0]} ${v[1]}</b><p>${v[2]}</p></button>`).join('');
+$('#modes').onclick=e=>{const b=e.target.closest('.mode');b&&setMode(b.dataset.m)};
+function studyUI(){const el=$('#studyopts');el.style.display=S.mode==='study'?'block':'none';if(S.mode!=='study')return;const ts=[...new Set(S.bank.map(q=>q.topic))];
+ el.innerHTML=S.bank.length?`<b>Focus topics:</b><div class="files">${ts.map(t=>`<label class="chip"><input type="checkbox" data-t="${esc(t)}" ${S.topics.has(t)?'checked':''}> ${esc(t)}</label>`).join('')}</div><label class="chip" style="margin-top:8px"><input type="checkbox" id="om" ${S.onlyMissed?'checked':''}> Missed only (${S.missed.size})</label>`:'<span class="sub">Press DIVE IN once to build questions; your topics will appear here.</span>';
+ el.onchange=e=>{if(e.target.dataset.t)e.target.checked?S.topics.add(e.target.dataset.t):S.topics.delete(e.target.dataset.t);if(e.target.id==='om')S.onlyMissed=e.target.checked}}
+/* ---------- files ---------- */
+function drawFiles(){$('#files').innerHTML=S.files.map(f=>`<span class="chip">📄 ${esc(f.name)} · ${esc(f.note)}</span>`).join('')+S.imgs.map(f=>`<span class="chip">🖼 ${esc(f.name)}</span>`).join('')}
+const tmo=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))]);
+async function parse(f){const n=f.name.toLowerCase();
+ if(f.type.startsWith('image/')||/\.(png|jpe?g|webp|gif)$/.test(n)){S.imgs.push(f);return{t:'',note:'image'}}
+ if(n.endsWith('.pdf')){if(!window.pdfjsLib)throw new Error('PDF reader failed to load (blocked CDN or offline?)');
+  const WU='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';let BU=WU;try{BU=URL.createObjectURL(new Blob([`importScripts('${WU}');`],{type:'text/javascript'}))}catch{}
+  const buf=await f.arrayBuffer();let d,err;
+  for(const u of [BU,WU,BU]){try{pdfjsLib.GlobalWorkerOptions.workerSrc=u;d=await tmo(pdfjsLib.getDocument({data:buf.slice(0),verbosity:0,disableFontFace:true,isEvalSupported:false}).promise,30000);break}catch(e){err=e;d=null;if(u===BU&&BU===WU)break}}
+  if(!d)throw err||new Error('could not open PDF');
+  let o='';for(let i=1;i<=Math.min(d.numPages,80);i++){try{const c=await tmo((await d.getPage(i)).getTextContent(),20000);o+=c.items.map(x=>x.str).join(' ')+'\n'}catch(e){}}
+  return{t:o,note:d.numPages+' pages'}}
+ if(n.endsWith('.docx')){if(!window.mammoth)throw 0;return{t:(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value,note:'Word'}}
+ return{t:await f.text(),note:'text'}}
+async function addFiles(list){if(!list.length)return;busy('Reading files…');for(const f of list){try{const r=await parse(f);if(r.t.trim().length<20&&r.note!=='image')toast(f.name+': little readable text (scanned? upload it as an image)');S.files.push({name:f.name,text:r.t,note:r.note})}catch(e){toast('Could not read '+f.name+': '+(String(e&&e.message||e).slice(0,110))+' · try pasting the text instead');console.error(e)}}busy(0);drawFiles()}
+$('#fi').onchange=e=>{const l=[...e.target.files];e.target.value='';addFiles(l)};
+['dragenter','dragover','dragleave','drop'].forEach(ev=>{window.addEventListener(ev,e=>e.preventDefault());$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.toggle('hv',ev==='dragover'||ev==='dragenter');if(ev==='drop')addFiles([...e.dataTransfer.files])})});
+const allText=()=>S.files.map(f=>'### '+f.name+'\n'+f.text).join('\n\n')+'\n\n'+$('#paste').value;
+/* ---------- question generation ---------- */
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function norm(r,i){try{let t=(r.t||'mc').toLowerCase(),q={id:'q'+Date.now().toString(36)+i,type:t,q:String(r.q).trim(),exp:String(r.e||r.exp||'').trim(),diff:['easy','medium','hard'].includes((r.d||'').toLowerCase())?r.d.toLowerCase():'medium',topic:String(r.topic||'General').trim().slice(0,28)||'General'};
+ if(t==='tf'){q.opts=['True','False'];q.ans=(r.a===true||String(r.a).toLowerCase()==='true')?0:1}
+ else if(t==='fib'){q.ans=String(r.a).trim();q.alt=(r.alt||[]).map(String);if(!q.ans)return null}
+ else{t=q.type=t==='app'?'app':'mc';const o=r.o.map(String);if(o.length<3||typeof r.a!=='number'||!o[r.a])return null;const c=o[r.a];q.opts=sh(o);q.ans=q.opts.indexOf(c)}
+ return q.q.length>8?q:null}catch{return null}}
+function localGen(t){const ss=(t.replace(/\s+/g,' ').match(/[^.!?#]{50,230}[.!?]/g)||[]).map(s=>s.trim());
+ const stop=new Set('that this with from have which their there about would these those other were been into than then when what also such more most some only because should could while where'.split(' '));
+ const W=s=>s.match(/[A-Za-z0-9][A-Za-z0-9\-']{3,}/g)||[];
+ const key=s=>{const w=W(s).slice(1).filter(x=>!stop.has(x.toLowerCase()));return w.length?w.sort((a,b)=>(/[A-Z0-9]/.test(b[0])-/[A-Z0-9]/.test(a[0]))||b.length-a.length)[0]:null};
+ const keys=ss.map(key),pool=[...new Set(keys.filter(Boolean))],gs=Math.max(1,Math.ceil(ss.length/5)),out=[];
+ const topicOf=g=>{const c={};ss.slice(g*gs,g*gs+gs).forEach(s=>W(s).forEach(w=>{if(!stop.has(w.toLowerCase())&&w.length>5)c[w]=(c[w]||0)+1}));const b=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return b?b[0]:'Part '+(g+1)};
+ const tn={};ss.forEach((s,i)=>{const k=keys[i];if(!k||out.length>=40)return;const g=Math.min(4,i/gs|0);tn[g]=tn[g]||topicOf(g);const base={topic:tn[g],e:'From your material: “'+s+'”',d:['easy','medium','hard'][i%3]},ty=i%3,others=sh(pool.filter(p=>p!==k));
+  if(ty===0)out.push({...base,t:'fib',q:'Fill in the blank: '+s.replace(k,'_____'),a:k});
+  else if(ty===1&&others.length>2)out.push({...base,t:'mc',q:'Which term completes this statement? '+s.replace(k,'_____'),o:[k,...others.slice(0,3)],a:0});
+  else if(others.length){const f=i%2===0;out.push({...base,t:'tf',q:'True or false: '+(f?s.replace(k,others[0]):s),a:!f,e:f?'The original says: “'+s+'” (the correct term is '+k+').':base.e})}});return out}
+async function b64(f){return new Promise((r,j)=>{const x=new FileReader();x.onload=()=>r(String(x.result).split(',')[1]);x.onerror=j;x.readAsDataURL(f)})}
+async function getSample(){try{const sm=await window.claude?.use('sample');if(sm)return sm}catch{}
+ if(!S.key&&!S.proxy)return null;
+ return{limits:async()=>({images:true}),json:async(pr,o={})=>{const c=[];for(const f of o.images||[]){const t=['image/png','image/jpeg','image/webp','image/gif'].includes(f.type)?f.type:'image/png';c.push({type:'image',source:{type:'base64',media_type:t,data:await b64(f)}})}c.push({type:'text',text:pr});
+  const h={'content-type':'application/json'};if(!S.proxy){h['x-api-key']=S.key;h['anthropic-version']='2023-06-01';h['anthropic-dangerous-direct-browser-access']='true'}
+  const r=await fetch(S.proxy||'https://api.anthropic.com/v1/messages',{method:'POST',headers:h,body:JSON.stringify({model:S.model,max_tokens:6000,messages:[{role:'user',content:c}]})});
+  if(!r.ok)throw new Error('AI error '+r.status+': '+(await r.text()).slice(0,140));
+  const j=await r.json(),t=(j.content||[]).map(x=>x.text||'').join(''),m=t.match(/\[[\s\S]*\]/);return JSON.parse(m[0])}}}
+async function generate(){const txt=allText().trim(),sig=txt.length+':'+S.imgs.length;if(!txt&&!S.imgs.length){toast('Add some material first!');return false}
+ if(S.bank.length&&sig===S.sig)return true;let raw=[],ai=false;busy('Preparing your dive…');const sample=await getSample();
+ const P=(n,src)=>`You are an exam-writing engine. Using ONLY the ${src} below (never outside knowledge), write ${n} high-quality questions that test understanding. Mix types: "mc" (4 options), "tf" (true/false), "fib" (answer is 1-3 words that appears in the material), "app" (a short realistic scenario applying a concept, 4 options). Mix difficulty "easy","medium","hard". Every answer must be verifiable from the material. Return ONLY a JSON array of objects: {"t":type,"q":question,"o":[options, only for mc/app],"a":(index for mc/app, true/false for tf, string for fib),"e":explanation that cites the material,"d":difficulty,"topic":a consistent 1-3 word concept label, use 3-6 topic labels in total}.\n\nMATERIAL:\n`;
+ if(sample){try{const ch=[];for(let i=0;i<txt.length&&ch.length<3;i+=9000)ch.push(txt.slice(i,i+9000));
+  for(let i=0;i<ch.length;i++){busy(`AI is writing questions… (${i+1}/${ch.length+(S.imgs.length?1:0)})`);const r=await sample.json(P(14,'study material')+ch[i],{cache:false});if(Array.isArray(r))raw.push(...r)}
+  if(S.imgs.length&&(await sample.limits()).images){busy('Reading your images…');const r=await sample.json(P(10,'attached images (read them carefully)')+'(see attached images)',{images:S.imgs.slice(0,5),cache:false});if(Array.isArray(r))raw.push(...r)}ai=raw.length>0}catch(e){console.warn(e);toast(String(e.message||e).slice(0,140))}}
+ if(raw.length<6){busy('Building questions from your text…');raw=raw.concat(localGen(txt))}
+ S.bank=raw.map(norm).filter(Boolean);S.sig=sig;S.topics=new Set();busy(0);
+ if(S.bank.length<4){toast('Not enough readable content to build questions. Add more text.');S.bank=[];return false}
+ const c={};S.bank.forEach(q=>c[q.diff]=(c[q.diff]||0)+1);$('#bankinfo').textContent=`${S.bank.length} questions · ${c.easy||0} easy / ${c.medium||0} medium / ${c.hard||0} hard${ai?' · AI-written':' · built-in'}`;studyUI();return true}
+/* ---------- fx ---------- */
+let AC;function beep(f,d=.12,tp='sine'){if(!S.sound)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.type=tp;o.frequency.value=f;g.gain.value=.07;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch{}}
+const sfx={ok:()=>{beep(520);setTimeout(()=>beep(780),90)},bad:()=>beep(130,.3,'sawtooth'),tick:()=>beep(440,.05)};
+function bubbles(){const cs=['#5eead4','#38bdf8','#e8f1ff'];for(let i=0;i<20;i++){const d=document.createElement('div');d.className='cf';d.style.cssText=`left:${innerWidth/2}px;top:${innerHeight*.6}px;--c:${cs[i%3]};--x:${(Math.random()-.5)*500}px;--y:${-Math.random()*400-60}px`;document.body.appendChild(d);setTimeout(()=>d.remove(),1100)}}
+/* ---------- engine ---------- */
+const TIERS=[['plankton','#9ca3af',0],['shrimp','#fb923c',25],['squid','#c4b5fd',45],['anglerfish','#38bdf8',65],['one in a cramllion','#fde047',85]];
+const tierOf=g=>[...TIERS].reverse().find(t=>g>=t[2]);
+const mult=()=>1+Math.min(8,G.streak)*.25;
+function hud(){const pct=1-Math.exp(-G.depth/450),c=(a,b)=>Math.round(a+(b-a)*pct);document.body.style.setProperty('--sea',`rgb(${c(11,5)},${c(70,10)},${c(110,20)})`);
+ $('#fish').style.top=(4+pct*84)+'%';$('#hd').textContent=Math.round(G.depth)+'m';$('#hs').textContent=G.score;$('#hk').innerHTML=G.streak>1?`<span class="flame">🔥</span>${G.streak}·×${mult()}`:G.streak;
+ if(G.mode==='challenge'){$('#hcl').textContent='PUFFER';$('#ht').textContent='🐡'.repeat(G.lives)||'💥'}else if(G.clock!=null){$('#hcl').textContent='CLOCK';const m=Math.max(0,G.clock|0);$('#ht').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}else{$('#hcl').textContent='PROGRESS';$('#ht').textContent=G.total?`${G.log.length}/${G.total}`:G.log.length}}
+function award(q,ok,frac,dbl){if(!ok){G.streak=0;hud();return{gain:0,g:0}}G.streak++;G.best=Math.max(G.best,G.streak);const base={easy:15,medium:40,hard:65}[q.diff]+(q.type==='fib'?20:q.type==='app'?10:0),g=Math.min(100,base+(G.timed?Math.round(frac*15):5)),gain=Math.round(g*(G.mode==='exam'?1:mult())*(dbl?2:1));G.score+=gain;G.depth+=gain*1.2;hud();return{gain,g}}
+const lev=(a,b)=>{const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
+function chk(q,g){const n=s=>String(s).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\b(the|a|an)\b/g,' ').replace(/\s+/g,' ').trim(),a=n(g);if(!a)return false;return[q.ans,...(q.alt||[])].some(x=>{const y=n(x);return a===y||(y.length>3&&a.includes(y)&&a.length<=y.length+8)||(y.length>=5&&lev(a,y)<=Math.ceil(y.length/6))})}
+function ask(q,c){return new Promise(res=>{const m=$('#stage');let left=c.time||0,tot=left,fin=false,dbl=false,hid=new Set();const mc=q.type!=='fib';
+ const TN={mc:'multiple choice',tf:'true / false',fib:'type your answer',app:'application'}[q.type];
+ m.innerHTML=`<div class="qcard"><div class="row" style="justify-content:center"><span class="chip">${esc(q.topic)}</span><span class="chip d-${q.diff}">${q.diff}</span><span class="chip">${TN}</span></div>${tot?'<div class="tbar"><i id="tb"></i></div><div class="tnum" id="tn">'+Math.ceil(tot)+'</div>':''}<h2>${esc(q.q)}</h2><div id="ans">${mc?q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><kbd>${i+1}</kbd>${esc(o)}</button>`).join(''):'<input class="fib" id="fi2" type="text" placeholder="type your answer…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><div class="sub" id="hint" style="margin-top:8px"><a href="#" id="hintb" style="color:var(--cy)">💡 Show hint</a></div><button class="btn p" id="sub" style="margin-top:10px">Lock in ↵</button>'}</div>${c.powers?`<div class="pw"><button class="btn" id="p5">✂️ 50/50 (${G.pw.fifty})</button>${tot?`<button class="btn" id="pt">❄️ +10s (${G.pw.freeze})</button>`:''}<button class="btn" id="pd">✨ Double (${G.pw.dbl})</button></div>`:''}<div id="fb"></div></div>`;
+ const card=m.firstChild,done=(given,to,quiet)=>{if(fin)return;fin=true;clearInterval(tm);G.cur=null;document.removeEventListener('keydown',kd);
+  if(quiet)return res({ok:false,given:null,quit:true});
+  const ps=G.streak;let ok=false;if(given!=null)ok=mc?given===q.ans:chk(q,given);let sc=c.score?c.score(ok,tot?left/tot:0,dbl):{gain:0,g:0};
+  if(c.fb){card.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(i===q.ans)b.classList.add('ok');else if(i===given)b.classList.add('bad')});
+   if(ok){sfx.ok();bubbles()}else{sfx.bad();card.classList.add('shake')}const tr=tierOf(sc.g);
+   $('#fb').innerHTML=`<div class="fb"><h3>${to?'⏰ Time’s up!':ok?'✅ Correct +'+sc.gain+` <span class="tier" style="background:${tr[1]}">${tr[0]}</span>`:'❌ Not quite'}</h3>${!mc?`<p>Answer: <b>${esc(q.ans)}</b></p>`:''}<p>${esc(q.exp||'See your study material for this concept.')}</p>${G.streak>=3&&ok?`<p>🔥 ${G.streak} in a row · ×${mult()}</p>`:''}${!ok&&!mc&&given?'<button class="btn" id="ov">I was right ✔</button> ':''}<button class="btn p" id="nx">Next ▶</button></div>`;
+   const nx=()=>res({ok,given,sc});$('#nx').onclick=nx;$('#nx').focus();const ov=$('#ov');if(ov)ov.onclick=()=>{G.streak=ps;ok=true;sc=c.score(true,tot?left/tot:0,dbl,true);ov.remove();$('#fb h3').innerHTML='✅ Marked correct +'+sc.gain;sfx.ok()};if(c.auto&&mc)setTimeout(nx,c.auto)}
+  else{if(given!=null)card.querySelectorAll('.opt').forEach((b,i)=>b.classList.toggle('ok',i===given));setTimeout(()=>res({ok,given,sc}),given==null?0:250)}};
+ G.cur=quiet=>done(null,true,quiet);
+ const tm=tot?setInterval(()=>{left-=.1;$('#tb').style.width=Math.max(0,left/tot*100)+'%';$('#tn').textContent=Math.ceil(Math.max(0,left));if(left<=3&&left>2.95)sfx.tick();if(left<=0)done(null,true)},100):0;
+ card.querySelectorAll('.opt').forEach(b=>b.onclick=()=>done(+b.dataset.i));
+ if(!mc){const i=$('#fi2');i.focus();i.onkeydown=e=>{if((e.key==='Enter'||e.keyCode===13)&&!e.isComposing)done(i.value||'')};$('#hintb').onclick=e=>{e.preventDefault();$('#hint').textContent=q.ans.length+' characters, starts with “'+q.ans[0]+'”'};$('#sub').onclick=()=>done($('#fi2').value||'')}
+ const kd=e=>{if(mc&&/^[1-9]$/.test(e.key)&&q.opts[e.key-1]&&!hid.has(+e.key-1)&&!fin&&document.activeElement.tagName!=='INPUT')done(+e.key-1)};document.addEventListener('keydown',kd);
+ if(c.powers){$('#p5').onclick=e=>{if(!G.pw.fifty||q.opts?.length<3||hid.size||!mc)return;G.pw.fifty--;e.target.textContent='✂️ 50/50 (used)';sh(q.opts.map((_,i)=>i).filter(i=>i!==q.ans)).slice(0,2).forEach(i=>{hid.add(i);const b=card.querySelectorAll('.opt')[i];b.classList.add('gone');b.disabled=true})};
+  const pt=$('#pt');if(pt)pt.onclick=e=>{if(!G.pw.freeze)return;G.pw.freeze--;left=Math.min(tot,left+10);e.target.textContent='❄️ +10s ('+G.pw.freeze+')'};
+  $('#pd').onclick=e=>{if(!G.pw.dbl||dbl)return;G.pw.dbl--;dbl=true;e.target.textContent='✨ DOUBLE ARMED'}}})}
+function newG(mode){G={mode,score:0,depth:0,streak:0,best:0,right:0,lives:3,log:[],pw:{fifty:2,freeze:2,dbl:2},clock:null,total:0,timed:mode==='challenge',over:false,t0:Date.now()};$('#home').style.display='none';$('#results').style.display='none';$('#game').style.display='block';scrollTo(0,0)}
+async function start(){if(!await generate())return;const diff=$('#diff').value,m=S.mode;newG(m);
+ let p=S.bank.filter(q=>diff==='mixed'||q.diff===diff);if(p.length<6)p=S.bank;let list;
+ if(m==='exam'){list=sh(p).slice(0,20);G.total=list.length;G.clock=list.length*40;G.iv=setInterval(()=>{if(G.over)return;G.clock--;hud();if(G.clock<=0){G.over=true;G.cur&&G.cur()}},1000)}
+ else if(m==='study'){list=S.bank.filter(q=>(!S.topics.size||S.topics.has(q.topic))&&(!S.onlyMissed||S.missed.has(q.id)));if(S.review)list=S.bank.filter(q=>S.review.has(q.id));if(!list.length){toast('Nothing matches those filters yet. Studying everything instead.');list=[...S.bank]}list=sh(list);G.total=list.length}
+ else list=sh(p);
+ S.review=null;const queue=[...list];hud();
+ while(!G.over){if(!queue.length){if(m==='challenge')queue.push(...sh(p));else break}const q=queue.shift();let last={gain:0,g:0};
+  const r=await ask(q,{time:m==='challenge'?Math.max(10,25-G.right):0,fb:m!=='exam',powers:m==='practice'||m==='challenge',auto:m==='challenge'?1500:0,score:(ok,f,d,redo)=>{if(redo&&m==='challenge'){G.lives++;G.over=false}last=award(q,ok,f,d);if(m==='challenge'){if(ok)G.right++;else{G.lives--;if(G.lives<=0)G.over=true}}return last}});
+  if(r.quit)break;G.log.push({q,ok:r.ok,given:r.given,gain:last.gain,g:last.g});if(!r.ok)S.missed.add(q.id);else if(m==='study')S.missed.delete(q.id);
+  if(m==='study'&&!r.ok&&!q.retry){q.retry=1;queue.push(q)}hud()}
+ list.forEach(q=>delete q.retry);clearInterval(G.iv);showResults()}
+$('#quit').onclick=()=>{if(!G)return;G.over=true;G.cur&&G.cur(true)};
+function showResults(){const R=$('#results');$('#game').style.display='none';R.style.display='block';scrollTo(0,0);
+ const L=G.log,ok=L.filter(x=>x.ok).length,pct=L.length?Math.round(ok/L.length*100):0,T={};L.forEach(x=>{const t=T[x.q.topic]=T[x.q.topic]||{n:0,k:0};t.n++;t.k+=x.ok});
+ S.st.dives++;S.st.best=Math.max(S.st.best,G.depth);S.st.q+=L.length;S.st.ok+=ok;save();
+ const tr=Object.entries(T).map(([t,v])=>({t,p:Math.round(v.k/v.n*100)})).sort((a,b)=>b.p-a.p),str=tr.filter(x=>x.p>=75),weak=tr.filter(x=>x.p<60),bad=L.filter(x=>!x.ok);
+ const col=p=>p>=75?'var(--g)':p>=60?'var(--ye)':'var(--r)',tc={};L.filter(x=>x.ok).forEach(x=>{const n=tierOf(x.g)[0];tc[n]=(tc[n]||0)+1});
+ const wk=new Set([...bad.map(x=>x.q.id),...S.bank.filter(q=>weak.some(w=>w.t===q.topic)).map(q=>q.id)]);
+ R.innerHTML=`<div class="card" style="text-align:center"><div class="sub">${MODES[G.mode][1].toUpperCase()} · ${G.mode==='challenge'&&G.lives<=0?'THE PUFFER POPPED 💥':'DIVE COMPLETE'}</div><div class="big-score">${Math.round(G.depth)}m</div><p>${G.score} pts · ${ok}/${L.length} correct (${pct}%) · best streak ${G.best} 🔥</p><p>${TIERS.map(t=>tc[t[0]]?`<span class="tier" style="background:${t[1]}">${t[0]} ×${tc[t[0]]}</span>`:'').join(' ')||''}</p><div class="row" style="justify-content:center">${wk.size?`<button class="btn p" id="rv">🎯 Targeted review (${wk.size})</button>`:'<b>Flawless dive! Try Challenge on Hard.</b>'}<button class="btn" id="ag">🔁 Dive again</button><button class="btn" id="cp">📋 Share</button><button class="btn" id="hm2">🏠 Home</button></div></div>
+ <div class="card"><h3>TOPIC STRENGTH</h3>${tr.map(x=>`<div class="stat"><span>${esc(x.t)}</span><div class="bar"><i style="width:${x.p}%;background:${col(x.p)}"></i></div><b>${x.p}%</b></div>`).join('')||'<p class="sub">No answers recorded.</p>'}<p>💪 <b>Strengths:</b> ${str.length?str.map(x=>esc(x.t)).join(', '):'keep diving to build some'}</p><p>⚠️ <b>Needs work:</b> ${weak.length?weak.map(x=>esc(x.t)).join(', '):'nothing below 60%'}</p></div>
+ <div class="card"><h3>REVIEW · ${bad.length} INCORRECT</h3>${bad.map(x=>`<div class="wrong"><b>${esc(x.q.q)}</b><br>Your answer: ${esc(x.given==null?'(none)':x.q.opts?x.q.opts[x.given]:x.given)}<br>Correct: <b>${esc(x.q.opts?x.q.opts[x.q.ans]:x.q.ans)}</b><br><span class="sub">${esc(x.q.exp)}</span></div>`).join('')||'<p>Nothing missed. 🎉</p>'}</div>`;
+ if(pct>=70)bubbles();const rv=$('#rv');if(rv)rv.onclick=()=>{setMode('study');S.review=wk;S.topics=new Set();S.onlyMissed=false;start()};
+ $('#ag').onclick=start;$('#hm2').onclick=()=>{R.style.display='none';$('#home').style.display='block';studyUI();scrollTo(0,0)};
+ $('#cp').onclick=()=>{const t=`I dove ${Math.round(G.depth)}m in Cramllion 🐟 (${pct}% correct). Can you go deeper?`;navigator.clipboard?.writeText(t).then(()=>toast('Copied!'),()=>toast(t))}}
+$('#start').onclick=start;
+function updHint(){$('#aihint').innerHTML=(S.key||S.proxy||window.claude)?'':'💡 Want Claude-written questions (with application questions and image reading)? Add an Anthropic API key in <a href="#" id="hk2" style="color:var(--cy)">Settings</a>. Otherwise the built-in generator is used.'}
+$('#aihint').onclick=e=>{if(e.target.id==='hk2'){e.preventDefault();openPanel('settings')}};updHint();
+</script></body></html>
